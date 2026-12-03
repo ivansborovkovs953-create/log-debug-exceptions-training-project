@@ -1,18 +1,24 @@
 package com.bootcamp.smarthome.device;
 
+import com.bootcamp.smarthome.exception.HomeAutomationException;
+import lombok.Getter;
+import lombok.Setter;
+
 /**
  * Abstract base class representing a smart home device.
- *
+ * <p>
  * Every device has a unique ID, a display name, an online/offline status,
  * and an on/off power state. Concrete subclasses define device-specific
  * behaviour by implementing {@link #executeCommand(String)}.
- *
+ * <p>
  * Prior knowledge required: abstract classes, encapsulation, inheritance.
  */
+@Getter
 public abstract class Device {
 
     private final String deviceId;
     private final String name;
+    @Setter
     private boolean isOnline;
     private boolean isOn;
 
@@ -30,14 +36,14 @@ public abstract class Device {
     /**
      * Executes a command string on this device.
      * The format and valid values depend on the concrete device type.
-     *
+     * <p>
      * Examples:
-     *   "TURN_ON"
-     *   "SET_BRIGHTNESS 75"
-     *   "SET_TEMP 22.5"
-     *   "UNLOCK 1234"
+     * "TURN_ON"
+     * "SET_BRIGHTNESS 75"
+     * "SET_TEMP 22.5"
+     * "UNLOCK 1234"
      */
-    public abstract void executeCommand(String command);
+    public abstract void executeCommand(String command) throws HomeAutomationException;
 
     // -------------------------------------------------------------------------
     // Shared behaviour
@@ -51,30 +57,6 @@ public abstract class Device {
     public void turnOff() {
         isOn = false;
         System.out.println(name + " turned OFF.");
-    }
-
-    // -------------------------------------------------------------------------
-    // Getters / setters
-    // -------------------------------------------------------------------------
-
-    public String getDeviceId() {
-        return deviceId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public boolean isOnline() {
-        return isOnline;
-    }
-
-    public boolean isOn() {
-        return isOn;
-    }
-
-    public void setOnline(boolean online) {
-        isOnline = online;
     }
 
     @Override
