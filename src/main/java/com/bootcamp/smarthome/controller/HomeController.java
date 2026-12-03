@@ -1,7 +1,10 @@
 package com.bootcamp.smarthome.controller;
 
 import com.bootcamp.smarthome.device.Device;
+import com.bootcamp.smarthome.exception.DeviceNotFoundException;
+import com.bootcamp.smarthome.exception.DeviceOfflineException;
 import com.bootcamp.smarthome.exception.HomeAutomationException;
+import lombok.Getter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,6 +20,7 @@ public class HomeController {
     public static final int MAX_DEVICES = 8;
 
     private final Device[] devices = new Device[MAX_DEVICES];
+    @Getter
     private int deviceCount = 0;
 
 
@@ -49,7 +53,8 @@ public class HomeController {
     /**
      * Finds a registered device by its ID.
      * <p>
-     * Returns {@code null} when no matching device is found.
+     *
+     * @throws DeviceNotFoundException if no matching device is found
      */
     public Device findDevice(String deviceId) {
         for (int i = 0; i < deviceCount; i++) {
@@ -57,7 +62,8 @@ public class HomeController {
                 return devices[i];
             }
         }
-        return null;
+        logger.warn("Device not found: {}", deviceId);
+        throw new DeviceNotFoundException("Device not found: " + deviceId);
     }
 
     // -------------------------------------------------------------------------
@@ -80,18 +86,13 @@ public class HomeController {
         try {
             String command = CommandParser.extractCommand(fullCommand);
 
-            Device device = findDevice(deviceId);
-
             logger.debug("Received command '{}' for device '{}'", fullCommand, deviceId);
 
-            if (device == null) {
-                logger.warn("Device not found: {}", deviceId);
-                return;
-            }
+            Device device = findDevice(deviceId);
 
             if (!device.isOnline()) {
                 logger.warn("Device '{}' is offline — command skipped.", deviceId);
-                return;
+                throw new DeviceOfflineException("Device '" + deviceId + "' is offline.");
             }
 
             device.executeCommand(command);
@@ -118,9 +119,5 @@ public class HomeController {
         for (int i = 0; i < deviceCount; i++) {
             System.out.println("  " + devices[i]);
         }
-    }
-
-    public int getDeviceCount() {
-        return deviceCount;
     }
 }

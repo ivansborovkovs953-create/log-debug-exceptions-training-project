@@ -5,6 +5,7 @@ import com.bootcamp.smarthome.device.Device;
 import com.bootcamp.smarthome.device.SmartLight;
 import com.bootcamp.smarthome.device.SmartLock;
 import com.bootcamp.smarthome.device.SmartThermostat;
+import com.bootcamp.smarthome.exception.DeviceNotFoundException;
 import com.bootcamp.smarthome.exception.HomeAutomationException;
 
 /**
@@ -50,9 +51,13 @@ public class Main {
             System.out.println("Error: " + e.getMessage());
         }
 
-        System.out.println("\n=== Scenario 4: Offline device ===");
-        // LIGHT_03 is offline — command should be skipped with a warning
-        controller.sendCommand("LIGHT_03 TURN_ON");
+        try {
+            System.out.println("\n=== Scenario 4: Offline device ===");
+            // LIGHT_03 is offline — command should be skipped with a warning
+            controller.sendCommand("LIGHT_03 TURN_ON");
+        } catch (HomeAutomationException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
 
         System.out.println("\n=== Scenario 5: Unlock with correct PIN ===");
         // Direct call to validatePin() to demonstrate intended correct behaviour
@@ -68,8 +73,12 @@ public class Main {
             System.out.println("Error: " + e.getMessage());
         }
 
-        System.out.println("\n=== Scenario 7: Find non-existent device ===");
-        controller.sendCommand("SENSOR_99 TURN_ON");
+        try {
+            System.out.println("\n=== Scenario 7: Find non-existent device ===");
+            controller.sendCommand("SENSOR_99 TURN_ON");
+        } catch (DeviceNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
 
         System.out.println("\n=== All scenarios complete ===");
         controller.printAllDevices();
